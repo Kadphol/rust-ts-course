@@ -1,6 +1,7 @@
-use crate::Area;
+use crate::shapes::area::Area;
 use crate::shapes::collisions::{Contains, Points};
 use std::fmt::Display;
+use std::str::FromStr;
 
 pub struct Rect {
     pub x: f64,
@@ -51,5 +52,23 @@ impl Display for Rect {
             "Rectangle({}, {}): {}x{}",
             self.x, self.y, self.width, self.height
         );
+    }
+}
+
+impl FromStr for Rect {
+    type Err = anyhow::Error;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let parts = s.split(" ").collect::<Vec<_>>();
+        if parts.len() != 4 {
+            return Err(anyhow::anyhow!("Invalid rectangle format from str"));
+        }
+
+        return Ok(Rect {
+            x: parts[0].parse::<f64>()?,
+            y: parts[1].parse::<f64>()?,
+            width: parts[2].parse::<f64>()?,
+            height: parts[3].parse::<f64>()?,
+        });
     }
 }
