@@ -1,4 +1,5 @@
 use crate::Area;
+use crate::shapes::collisions::{Contains, Points};
 use std::fmt::Display;
 
 pub struct Rect {
@@ -6,6 +7,24 @@ pub struct Rect {
     pub y: f64,
     pub width: f64,
     pub height: f64,
+}
+
+impl Contains for Rect {
+    fn contains_point(&self, (x, y): (f64, f64)) -> bool {
+        return self.x <= x && self.x + self.width >= x && self.y <= y && self.y + self.height >= y;
+    }
+}
+
+impl Points for Rect {
+    fn points(&self) -> super::collisions::PointIter {
+        return vec![
+            (self.x, self.y),
+            (self.x + self.width, self.y),
+            (self.x, self.y + self.height),
+            (self.x + self.width, self.y + self.height),
+        ]
+        .into();
+    }
 }
 
 impl Area for Rect {
@@ -32,57 +51,5 @@ impl Display for Rect {
             "Rectangle({}, {}): {}x{}",
             self.x, self.y, self.width, self.height
         );
-    }
-}
-
-pub struct RectIter {
-    points: Vec<(f64, f64)>,
-    idx: usize,
-}
-
-impl Iterator for RectIter {
-    type Item = (f64, f64);
-
-    fn next(&mut self) -> Option<Self::Item> {
-        if self.idx >= self.points.len() {
-            return None;
-        }
-
-        let point = self.points[self.idx];
-        self.idx += 1;
-
-        return Some(point);
-    }
-}
-
-impl From<&Rect> for RectIter {
-    fn from(value: &Rect) -> Self {
-        RectIter {
-            points: vec![
-                (value.x, value.y),
-                (value.x + value.width, value.y),
-                (value.x, value.y + value.height),
-                (value.x + value.width, value.y + value.height),
-            ],
-            idx: 0,
-        }
-    }
-}
-
-impl IntoIterator for Rect {
-    type Item = (f64, f64);
-    type IntoIter = RectIter;
-
-    fn into_iter(self) -> Self::IntoIter {
-        return (&self).into();
-    }
-}
-
-impl IntoIterator for &Rect {
-    type Item = (f64, f64);
-    type IntoIter = RectIter;
-
-    fn into_iter(self) -> Self::IntoIter {
-        return self.into();
     }
 }
